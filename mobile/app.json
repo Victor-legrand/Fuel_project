@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "FuelPilot",
+    "slug": "fuelpilot",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "fuelpilot",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0D1117",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.fuelpilot.app",
+      "infoPlist": {
+        "NSUserNotificationsUsageDescription": "FuelPilot te rappelle quand prendre tes glucides pendant l'effort."
+      }
+    },
+    "android": {
+      "package": "com.fuelpilot.app",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#22C55E"
+        }
+      ],
+      "expo-asset",
+      "expo-font"
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:8000"
+    }
+  }
+}
