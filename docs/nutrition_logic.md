@@ -26,12 +26,18 @@ avant toute personnalisation algorithmique (MVP 4).
    tolérance digestive qu'en course à pied.
 2. **Avancé/élite + tolérance bonne/très bonne + effort ≥ 2 h : +10 g/h** —
    le « gut training » permet de monter jusqu'à 100–120 g/h.
-3. **Plafond de tolérance digestive** (dur) :
+3. **Personnalisation par le profil digestif** — si l'athlète a un historique,
+   la cible `recommended_next_carbs_per_hour` du profil digestif remplace la
+   cible générique pour les sorties ≥ 90 min. Garde-fous : bornée à
+   **[50 %, 115 %]** de la cible générique (un historique maigre ne doit pas
+   effondrer le plan, et on ne dépasse jamais largement la physiologie de
+   l'effort du jour). Les plafonds suivants s'appliquent toujours après.
+4. **Plafond de tolérance digestive** (dur) :
    faible → 50, moyenne → 75, bonne → 95, très bonne → 120.
    Tolérance faible ⇒ avertissement de progression graduelle.
-4. **Course/trail intense hors élite : plafond 90 g/h** — éviter les débits
+5. **Course/trail intense hors élite : plafond 90 g/h** — éviter les débits
    extrêmes quand l'estomac subit les impacts.
-5. **Chaleur** : ≥ 32 °C ⇒ plafond 80 g/h ; ≥ 27 °C ⇒ plafond 90 g/h.
+6. **Chaleur** : ≥ 32 °C ⇒ plafond 80 g/h ; ≥ 27 °C ⇒ plafond 90 g/h.
    On n'augmente jamais les glucides avec la chaleur : on augmente l'eau
    et le sodium.
 

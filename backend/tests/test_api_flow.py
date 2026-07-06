@@ -98,6 +98,53 @@ def test_full_activity_flow(auth_client):
     assert "Maurten Gel 100" in dp["tolerated_products"]
 
 
+def test_plan_uses_digestive_profile_after_feedback(auth_client):
+    """La boucle d'apprentissage : feedback -> profil digestif -> plan suivant personnalisé."""
+    auth_client.put("/me/profile", json={
+        "weight_kg": 68, "level": "advanced", "digestive_tolerance": "good",
+    })
+
+    # Première sortie : peu de glucides pris (35 g/h) mais bien tolérés.
+    r = auth_client.post("/activities", json={
+        "sport": "running", "planned_duration_min": 120, "intensity": "moderate",
+    })
+    activity_id = r.json()["id"]
+    auth_client.post(f"/activities/{activity_id}/generate-plan")
+    auth_client.post(f"/activities/{activity_id}/start")
+    auth_client.post(f"/activities/{activity_id}/intake", json={"minute": 30, "carbs_g": 35})
+    auth_client.post(f"/activities/{activity_id}/intake", json={"minute": 60, "carbs_g": 35})
+    auth_client.post(f"/activities/{activity_id}/feedback", json={
+        "energy": 4, "hunger": 2, "gi_distress": "none",
+    })
+
+    dp = auth_client.get("/digestive-profile").json()
+    assert dp["recommended_next_carbs_per_hour"] == 40  # 35 bien tolérés + 5
+
+    # Sortie suivante : la cible du plan reflète le profil digestif (40 g/h),
+    # pas la valeur générique (70 g/h pour 3 h modérée avec bonne tolérance).
+    r = auth_client.post("/activities", json={
+        "sport": "running", "planned_duration_min": 180, "intensity": "moderate",
+    })
+    plan = auth_client.post(f"/activities/{r.json()['id']}/generate-plan").json()
+    assert plan["carbs_per_hour"] == 40
+    assert "profil digestif" in plan["explanation"]
+
+
+def test_custom_product_appears_in_library(auth_client):
+    r = auth_client.post("/products", json={
+        "name": "Mon gel maison", "brand": "DIY", "type": "gel",
+        "carbs_g": 28, "sodium_mg": 120, "tags": ["fait_maison"],
+    })
+    assert r.status_code == 201
+    created = r.json()
+    assert created["created_by_user_id"] is not None
+
+    products = auth_client.get("/products").json()
+    mine = [p for p in products if p["name"] == "Mon gel maison"]
+    assert len(mine) == 1
+    assert mine[0]["carbs_g"] == 28
+
+
 def test_cannot_access_other_users_activity(auth_client, client):
     r = auth_client.post("/activities", json={"sport": "running", "planned_duration_min": 90})
     activity_id = r.json()["id"]

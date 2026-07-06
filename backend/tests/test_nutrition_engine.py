@@ -10,9 +10,10 @@ from app.services.nutrition_engine import (
 
 def rec(duration=120, intensity=Intensity.moderate, sport=Sport.running,
         level=Level.intermediate, tolerance=DigestiveTolerance.medium,
-        temperature=None, elevation=None):
+        temperature=None, elevation=None, recommended=None):
     return compute_recommendation(
-        AthleteInput(level=level, digestive_tolerance=tolerance, weight_kg=70),
+        AthleteInput(level=level, digestive_tolerance=tolerance, weight_kg=70,
+                     recommended_gph=recommended),
         ActivityInput(
             sport=sport, duration_min=duration, intensity=intensity,
             temperature_c=temperature, elevation_gain_m=elevation,
@@ -121,6 +122,40 @@ def test_first_slot_before_35_minutes():
 def test_no_slot_in_final_15_minutes():
     r = rec(duration=120, intensity=Intensity.moderate)
     assert all(s.minute <= 105 for s in r.fueling_slots)
+
+
+# --------------------------------------------- personnalisation (profil digestif)
+
+
+def test_personalized_target_replaces_generic():
+    # Générique 180 min modérée bonne tolérance = 70 g/h ; profil digestif dit 60.
+    r = rec(duration=180, tolerance=DigestiveTolerance.good, recommended=60)
+    assert r.carbs_per_hour == 60
+    assert "profil digestif" in r.explanation
+
+
+def test_personalized_target_clamped_when_history_too_low():
+    # Historique quasi vide (22 g/h) : la cible ne s'effondre pas sous 50 % du générique.
+    r = rec(duration=180, tolerance=DigestiveTolerance.good, recommended=22)
+    assert r.carbs_per_hour == 35  # 70 * 0.5
+
+
+def test_personalized_target_cannot_exceed_115_percent():
+    r = rec(duration=180, tolerance=DigestiveTolerance.good, recommended=110)
+    assert r.carbs_per_hour <= 70 * 1.15
+
+
+def test_personalization_ignored_for_short_activities():
+    short = rec(duration=60, recommended=80)
+    baseline = rec(duration=60)
+    assert short.carbs_per_hour == baseline.carbs_per_hour
+
+
+def test_heat_cap_still_applies_over_personalization():
+    r = rec(duration=300, intensity=Intensity.competition, sport=Sport.cycling,
+            level=Level.elite, tolerance=DigestiveTolerance.very_good,
+            temperature=34, recommended=110)
+    assert r.carbs_per_hour <= 80
 
 
 def test_explanation_mentions_target():

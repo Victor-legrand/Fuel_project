@@ -25,6 +25,9 @@ class AthleteInput:
     level: Level = Level.intermediate
     digestive_tolerance: DigestiveTolerance = DigestiveTolerance.medium
     weight_kg: float | None = None
+    # Cible g/h issue du profil digestif (gut training). Si présente, elle
+    # personnalise la recommandation pour les sorties longues.
+    recommended_gph: float | None = None
 
 
 @dataclass
@@ -145,6 +148,22 @@ def compute_recommendation(athlete: AthleteInput, activity: ActivityInput) -> Re
             "Athlète expérimenté avec bonne tolérance : la cible est relevée de 10 g/h "
             "(jusqu'à 100-120 g/h possible avec du gut training)."
         )
+
+    # --- Personnalisation : cible issue du profil digestif.
+    # Le profil digestif recommande une progression prudente (« tu as bien
+    # toléré 65 g/h, teste 70 »). On l'applique aux sorties ≥ 90 min, mais
+    # bornée à [50 %, 115 %] de la cible générique : un historique trop maigre
+    # (peu de prises loggées) ne doit pas effondrer le plan, et on ne dépasse
+    # jamais largement la physiologie de l'effort du jour.
+    if athlete.recommended_gph is not None and activity.duration_min >= 90 and target > 0:
+        lo, hi = target * 0.5, target * 1.15
+        personalized = min(max(athlete.recommended_gph, lo), hi)
+        if personalized != target:
+            explanation_parts.append(
+                f"Cible ajustée à {personalized:.0f} g/h d'après ton profil digestif "
+                "(progression prudente basée sur tes sorties précédentes)."
+            )
+        target = personalized
 
     # --- Tolérance digestive : plafond dur.
     cap = TOLERANCE_CAP[athlete.digestive_tolerance]

@@ -89,6 +89,7 @@ class ProductCreate(BaseModel):
 
 class ProductOut(ProductCreate):
     id: int
+    created_by_user_id: int | None = None  # non nul = produit perso
 
 
 # ----------------------------------------------------------------- Activities

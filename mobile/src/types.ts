@@ -43,6 +43,7 @@ export interface Product {
   water_ml_recommended: number;
   texture: string | null;
   tags: string[];
+  created_by_user_id?: number | null; // non nul = produit perso
 }
 
 export interface Activity {

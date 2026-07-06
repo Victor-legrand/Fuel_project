@@ -143,12 +143,17 @@ def generate_activity_plan(activity_id: int, user: CurrentUser, session: Session
         select(AthleteProfile).where(AthleteProfile.user_id == user.id)
     ).first() or AthleteProfile(user_id=user.id)
 
+    # Le profil digestif personnalise la cible : c'est la boucle
+    # d'apprentissage du produit (feedback -> profil -> prochain plan).
+    digestive = recompute_user_digestive_profile(session, user.id)
+
     # 1. Recommandation (g/h, créneaux) par le moteur nutritionnel.
     recommendation = compute_recommendation(
         AthleteInput(
             level=profile.level,
             digestive_tolerance=profile.digestive_tolerance,
             weight_kg=profile.weight_kg,
+            recommended_gph=digestive.recommended_next_carbs_per_hour,
         ),
         ActivityInput(
             sport=activity.sport,
