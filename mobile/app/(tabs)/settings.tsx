@@ -1,7 +1,11 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { getIntegrationsStatus } from '@/api/endpoints';
+import {
+  getIntegrationsStatus,
+  getStravaAuthorizeUrl,
+  importStravaActivities,
+} from '@/api/endpoints';
 import { Button, Card } from '@/components/ui';
 import { useAuth } from '@/store/auth';
 import { colors, font, spacing } from '@/theme';
@@ -10,12 +14,35 @@ import type { IntegrationStatus } from '@/types';
 export default function Settings() {
   const { me, signOut } = useAuth();
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
+  const [importing, setImporting] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      getIntegrationsStatus().then(setIntegrations).catch(() => {});
-    }, []),
-  );
+  const refresh = useCallback(() => {
+    getIntegrationsStatus().then(setIntegrations).catch(() => {});
+  }, []);
+
+  useFocusEffect(refresh);
+
+  const connectStrava = async () => {
+    try {
+      const { authorize_url } = await getStravaAuthorizeUrl();
+      // Ouvre Strava dans le navigateur ; le callback backend termine la connexion.
+      await Linking.openURL(authorize_url);
+    } catch (error) {
+      Alert.alert('Strava', error instanceof Error ? error.message : 'Connexion impossible');
+    }
+  };
+
+  const runStravaImport = async () => {
+    setImporting(true);
+    try {
+      const result = await importStravaActivities();
+      Alert.alert('Import Strava', result.message);
+    } catch (error) {
+      Alert.alert('Import Strava', error instanceof Error ? error.message : 'Import impossible');
+    } finally {
+      setImporting(false);
+    }
+  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: spacing.xl }}>
@@ -38,11 +65,28 @@ export default function Settings() {
         {integrations.map((integration) => (
           <Card key={integration.provider} style={{ backgroundColor: colors.surfaceLight }}>
             <Text style={styles.integrationName}>
-              {integration.display_name} — {integration.available_in_mvp ? 'disponible' : 'à venir'}
+              {integration.display_name}
+              {integration.status === 'connected'
+                ? ' — ✅ connecté'
+                : integration.available_in_mvp
+                  ? ' — disponible'
+                  : ' — à venir'}
             </Text>
             <Text style={styles.note}>{integration.note}</Text>
+            {integration.provider === 'strava' && integration.status !== 'connected' && (
+              <Button title="Connecter Strava" variant="secondary" onPress={connectStrava} />
+            )}
+            {integration.provider === 'strava' && integration.status === 'connected' && (
+              <Button
+                title="Importer mes activités"
+                variant="secondary"
+                onPress={runStravaImport}
+                loading={importing}
+              />
+            )}
           </Card>
         ))}
+        <Button title="↻ Actualiser le statut" variant="ghost" onPress={refresh} />
       </Card>
     </ScrollView>
   );

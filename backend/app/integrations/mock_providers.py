@@ -83,8 +83,11 @@ class StravaProvider(_BaseMockProvider):
     info = ProviderInfo(
         provider="strava",
         display_name="Strava",
-        available_in_mvp=False,
-        note="Prévu pour MVP 2 : import d'activités via l'API OAuth2 officielle.",
+        available_in_mvp=True,
+        note=(
+            "Import d'activités via l'API OAuth2 officielle. Connecte ton compte "
+            "puis lance l'import depuis les réglages."
+        ),
     )
 
 

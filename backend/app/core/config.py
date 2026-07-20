@@ -20,6 +20,12 @@ class Settings(BaseSettings):
 
     seed_products: bool = True
 
+    # Strava OAuth (créer une app sur https://www.strava.com/settings/api,
+    # avec "localhost" comme Authorization Callback Domain en dev).
+    strava_client_id: str = ""
+    strava_client_secret: str = ""
+    strava_redirect_uri: str = "http://localhost:8000/integrations/strava/callback"
+
 
 @lru_cache
 def get_settings() -> Settings:

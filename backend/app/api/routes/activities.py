@@ -19,6 +19,7 @@ from app.models.enums import ActivityStatus, FuelingEventStatus, ProductType
 from app.schemas.schemas import (
     ActivityCreate,
     ActivityOut,
+    ActivitySummaryOut,
     ConfirmRequest,
     DelayRequest,
     FeedbackCreate,
@@ -27,6 +28,7 @@ from app.schemas.schemas import (
     ManualIntakeRequest,
     PlanSummary,
 )
+from app.services.activity_summary import build_summary
 from app.services.digestive_profile import recompute_user_digestive_profile
 from app.services.nutrition_engine import ActivityInput, AthleteInput, compute_recommendation
 from app.services.plan_generator import generate_plan
@@ -122,6 +124,16 @@ def list_activities(user: CurrentUser, session: SessionDep) -> list[ActivityOut]
 def get_activity(activity_id: int, user: CurrentUser, session: SessionDep) -> ActivityOut:
     activity = _get_owned_activity(session, user.id, activity_id)
     return ActivityOut(**activity.model_dump())
+
+
+@router.get("/{activity_id}/summary", response_model=ActivitySummaryOut)
+def get_activity_summary(
+    activity_id: int, user: CurrentUser, session: SessionDep
+) -> ActivitySummaryOut:
+    """Bilan : plan prévu vs prises réelles."""
+    activity = _get_owned_activity(session, user.id, activity_id)
+    summary = build_summary(session, activity)
+    return ActivitySummaryOut(**summary.__dict__)
 
 
 @router.get("/{activity_id}/plan", response_model=FuelingPlanOut)

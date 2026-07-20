@@ -21,12 +21,14 @@ documentées avec accord explicite des plateformes.
 
 ## Plan par plateforme
 
-### Strava — MVP 2 (le plus accessible)
-- API publique OAuth2, pas de programme partenaire bloquant.
-- Import d'activités passées (durée, distance, D+, FC) → pré-remplissage des
-  activités et calibration des recommandations.
-- Attention aux quotas de requêtes (rate limits par app) ; prévoir un cache.
-- Pas d'export vers montre ni de notifications.
+### Strava — ✅ implémenté (MVP 2)
+- OAuth2 + import des dernières activités : `app/integrations/strava.py`
+  (mapping sport_type → sports FuelPilot, refresh token, déduplication
+  par `external_id`).
+- Configuration : app à créer sur strava.com/settings/api, identifiants
+  dans `backend/.env`.
+- Restant : webhooks (import automatique), cache pour les rate limits,
+  chiffrement des tokens avant prod.
 
 ### Garmin — MVP 3 (accès partenaire requis)
 - **Garmin Connect Developer Program** : approbation nécessaire, à demander tôt.

@@ -66,6 +66,7 @@ export default function RootLayout() {
         <Stack.Screen name="activity/[id]/plan" options={{ title: 'Plan nutritionnel' }} />
         <Stack.Screen name="activity/[id]/live" options={{ title: 'Activité en cours', headerBackVisible: false }} />
         <Stack.Screen name="activity/[id]/feedback" options={{ title: 'Feedback' }} />
+        <Stack.Screen name="activity/[id]/summary" options={{ title: 'Bilan nutrition' }} />
         <Stack.Screen name="digestive-profile" options={{ title: 'Profil digestif' }} />
         <Stack.Screen name="product/new" options={{ title: 'Nouveau produit' }} />
       </Stack>

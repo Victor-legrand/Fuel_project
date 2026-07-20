@@ -26,3 +26,4 @@ web-build/
 
 # Claude Code local settings
 .claude/settings.local.json
+*.db.bak

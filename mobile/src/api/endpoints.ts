@@ -1,8 +1,9 @@
 /** Appels API typés, un par endpoint backend. */
 
-import { api, setToken } from './client';
+import { API_URL, api, getToken, setToken } from './client';
 import type {
   Activity,
+  ActivitySummary,
   DigestiveProfile,
   FuelingEvent,
   FuelingPlan,
@@ -76,6 +77,39 @@ export const submitFeedback = (activityId: number, feedback: Record<string, unkn
     body: feedback,
   });
 
+export const getActivitySummary = (id: number) =>
+  api<ActivitySummary>(`/activities/${id}/summary`);
+
 // ---- Profil digestif & intégrations
 export const getDigestiveProfile = () => api<DigestiveProfile>('/digestive-profile');
 export const getIntegrationsStatus = () => api<IntegrationStatus[]>('/integrations/status');
+
+// ---- Strava (MVP 2)
+export const getStravaAuthorizeUrl = () =>
+  api<{ authorize_url: string }>('/integrations/strava/connect');
+export const importStravaActivities = () =>
+  api<{ imported: number; message: string }>('/integrations/strava/import', { method: 'POST' });
+
+// ---- Import GPX (multipart, hors client JSON)
+export async function importGPX(fileUri: string, fileName: string, sport: string) {
+  const token = await getToken();
+  const form = new FormData();
+  // React Native accepte {uri, name, type} comme partie de FormData.
+  form.append('file', { uri: fileUri, name: fileName, type: 'application/gpx+xml' } as unknown as Blob);
+  const response = await fetch(`${API_URL}/imports/gpx?sport=${sport}`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    body: form,
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({ detail: `Erreur ${response.status}` }));
+    throw new Error(typeof data.detail === 'string' ? data.detail : `Erreur ${response.status}`);
+  }
+  return (await response.json()) as {
+    activity_id: number;
+    duration_min: number;
+    distance_km: number | null;
+    elevation_gain_m: number | null;
+    message: string;
+  };
+}

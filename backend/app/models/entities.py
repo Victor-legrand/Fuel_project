@@ -97,6 +97,10 @@ class Activity(SQLModel, table=True):
     completed_at: datetime | None = None
     created_at: datetime = Field(default_factory=utcnow)
 
+    # Provenance : manual (créée dans l'app), strava, gpx… + id externe pour dédupliquer.
+    source: str = "manual"
+    external_id: str | None = Field(default=None, index=True)
+
     plan: "FuelingPlan" = Relationship(back_populates="activity")
 
 
@@ -200,3 +204,8 @@ class IntegrationAccount(SQLModel, table=True):
     status: IntegrationStatus = IntegrationStatus.disconnected
     external_user_id: str | None = None
     connected_at: datetime | None = None
+
+    # Tokens OAuth. MVP : stockés en clair — à chiffrer (KMS/Fernet) avant prod.
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_expires_at: datetime | None = None

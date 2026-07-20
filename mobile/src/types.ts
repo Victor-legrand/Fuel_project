@@ -62,6 +62,23 @@ export interface Activity {
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
+  source: 'manual' | 'strava' | 'gpx';
+  external_id: string | null;
+}
+
+export interface ActivitySummary {
+  planned_carbs_per_hour: number | null;
+  planned_total_carbs: number | null;
+  planned_events: number;
+  actual_total_carbs: number;
+  actual_carbs_per_hour: number | null;
+  duration_min: number;
+  events_taken: number;
+  events_skipped: number;
+  events_delayed: number;
+  manual_intakes: number;
+  adherence_pct: number | null;
+  verdict: string;
 }
 
 export interface FuelingEvent {

@@ -112,12 +112,31 @@ curl -X POST localhost:8000/activities/1/feedback -H "Authorization: Bearer $TOK
        "poorly_tolerated_products":[],"comments":"RAS"}'
 ```
 
+## Bilan & imports (MVP 2)
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/activities/{id}/summary` | Bilan : plan prévu vs prises réelles (adhérence %, verdict) |
+| GET | `/integrations/strava/connect` | URL d'autorisation OAuth Strava |
+| GET | `/integrations/strava/callback` | Callback OAuth (navigateur) |
+| POST | `/integrations/strava/import` | Importe les dernières activités Strava (dédupliqué) |
+| POST | `/imports/gpx?sport=trail` | Upload d'un fichier GPX → activité terminée |
+
+Prérequis Strava : créer une app sur https://www.strava.com/settings/api
+(« Authorization Callback Domain » = `localhost` en dev) et renseigner
+`STRAVA_CLIENT_ID` / `STRAVA_CLIENT_SECRET` dans `backend/.env`.
+
+```bash
+curl -X POST "localhost:8000/imports/gpx?sport=trail" \
+  -H "Authorization: Bearer $TOKEN" -F "file=@sortie.gpx"
+```
+
 ## Profil digestif & intégrations
 
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/digestive-profile` | Score, max toléré, prochaine cible, produits ± |
-| GET | `/integrations/status` | Statut des 5 providers (mocks au MVP) |
+| GET | `/integrations/status` | Statut des 5 providers (Strava réel, autres mockés) |
 
 ## Codes d'erreur
 

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
-from app.api.routes import activities, auth, digestive, integrations, products, users
+from app.api.routes import activities, auth, digestive, imports, integrations, products, users
 from app.core.config import get_settings
 from app.db.seed import seed_products
 from app.db.session import get_engine, init_db
@@ -42,6 +42,7 @@ app.include_router(users.router)
 app.include_router(products.router)
 app.include_router(activities.router)
 app.include_router(digestive.router)
+app.include_router(imports.router)
 app.include_router(integrations.router)
 
 

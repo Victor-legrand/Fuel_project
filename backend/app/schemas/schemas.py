@@ -156,6 +156,36 @@ class ActivityOut(BaseModel):
     started_at: datetime | None
     completed_at: datetime | None
     created_at: datetime
+    source: str = "manual"
+    external_id: str | None = None
+
+
+class ActivitySummaryOut(BaseModel):
+    planned_carbs_per_hour: float | None
+    planned_total_carbs: float | None
+    planned_events: int
+    actual_total_carbs: float
+    actual_carbs_per_hour: float | None
+    duration_min: int
+    events_taken: int
+    events_skipped: int
+    events_delayed: int
+    manual_intakes: int
+    adherence_pct: float | None
+    verdict: str
+
+
+class StravaImportResult(BaseModel):
+    imported: int
+    message: str
+
+
+class GPXImportResult(BaseModel):
+    activity_id: int
+    duration_min: int
+    distance_km: float | None
+    elevation_gain_m: float | None
+    message: str
 
 
 class DelayRequest(BaseModel):

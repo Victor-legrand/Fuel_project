@@ -10,14 +10,16 @@
 - Feedback post-activité + profil digestif rule-based
 - Bibliothèque de produits mockée (Maurten, SIS, Neversecond, Precision Fuel…)
 
-## MVP 2 — Données réelles
+## MVP 2 — Données réelles (en cours)
 
-- Import Strava (OAuth2, API officielle)
-- Import de fichiers FIT/GPX (activités hors plateformes)
-- Historique enrichi : comparaison plan prévu vs prises réelles
-- Recommandations plus personnalisées : le moteur consomme le profil digestif
-  (`recommended_next_carbs_per_hour` remplace la cible générique)
-- Compte des produits réellement consommés → inventaire/liste de courses
+- ✅ Import Strava (OAuth2, API officielle) — connexion + import dédupliqué
+- ✅ Import de fichiers GPX (durée, distance, D+ ; FIT à venir, nécessite le SDK Garmin)
+- ✅ Historique enrichi : bilan plan prévu vs prises réelles (adhérence %, verdict)
+- ✅ Recommandations personnalisées : le moteur consomme le profil digestif
+  (`recommended_next_carbs_per_hour`, borné à [50 %, 115 %] du générique)
+- ⬜ Import FIT
+- ⬜ Compte des produits réellement consommés → inventaire/liste de courses
+- ⬜ Chiffrement des tokens OAuth (avant toute prod)
 
 ## MVP 3 — La montre
 
